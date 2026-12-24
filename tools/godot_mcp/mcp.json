@@ -1,8 +1,0 @@
-{
-	"mcpServers": {
-		"godot": {
-			"command": "node",
-			"args": ["addons/godot_mcp/bridge.mjs"]
-		}
-	}
-}

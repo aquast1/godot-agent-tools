@@ -77,6 +77,23 @@ test('init, add, remove, update and status', (t) => {
 	cli(['remove', 'gat_core', '--project', dir], { status: 1 });
 });
 
+test('a tool in the lock that the repo no longer ships is reported and left alone', (t) => {
+	const dir = project(t);
+	cli(['init', '--project', dir, '--tools', 'script_check', '--no-git', '--no-import']);
+	const file = path.join(dir, 'godot-agent-tools.json');
+	const lock = JSON.parse(read(dir, 'godot-agent-tools.json'));
+	lock.tools.retired_tool = { version: '0.1.0', files: { 'plugin.cfg': 'x' } };
+	fs.writeFileSync(file, JSON.stringify(lock, null, '\t'));
+	assert.match(cli(['status', '--project', dir]), /retired_tool\s+0\.1\.0\s+no longer in godot-agent-tools/);
+	assert.match(cli(['update', '--project', dir]), /retired_tool: no longer in godot-agent-tools; left as it is/);
+	assert.doesNotMatch(cli(['snippet', '--project', dir]), /retired_tool/);
+	cli(['add', 'probe_harness', '--project', dir]);
+	cli(['remove', 'probe_harness', '--project', dir]);
+	cli(['add', 'no_such_tool', '--project', dir], { status: 1 });
+	cli(['remove', 'retired_tool', '--project', dir, '--force']);
+	assert.deepEqual(Object.keys(JSON.parse(read(dir, 'godot-agent-tools.json')).tools), ['gat_core', 'script_check']);
+});
+
 test('the agent snippet is short, lists the installed tools and never overwrites', (t) => {
 	const dir = project(t);
 	cli(['init', '--project', dir, '--tools', 'script_check,probe_harness', '--no-git', '--no-import', '--agents-snippet', 'notes/agents.md']);

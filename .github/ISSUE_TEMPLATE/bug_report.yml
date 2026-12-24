@@ -16,7 +16,6 @@ body:
         - probe_harness
         - precommit_checks
         - background_window
-        - godot_mcp
         - android_device
         - CLI (godot-agent-tools)
         - skills

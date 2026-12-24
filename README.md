@@ -1,6 +1,6 @@
 # godot-agent-tools
 
-Command-line and editor tools that let an AI coding agent (Claude Code, Codex, Cursor, Cline, Grok and others) work on a Godot 4 project well: compile-check GDScript with autoloads loaded, run probe scripts and take screenshots without pressing Play, refuse broken commits, run windowed tests without stealing focus, drive the open editor over MCP, and test on an Android device. There's also a small CLI that installs the tools into a project and keeps them up to date without overwriting your local edits.
+Command-line and editor tools that let an AI coding agent (Claude Code, Codex, Cursor, Cline, Grok and others) work on a Godot 4 project well: compile-check GDScript with autoloads loaded, run probe scripts and take screenshots without pressing Play, refuse broken commits, run windowed tests without stealing focus, and test on an Android device. There's also a small CLI that installs the tools into a project and keeps them up to date without overwriting your local edits.
 
 Nothing here is tied to one agent or one way of working. The tools are plain GDScript and shell scripts that any agent (or person) can run, and each ships a `USAGE.md` with everything needed to use it. The CLI doesn't write agent instructions or workflow files into your project; it can print a short optional snippet listing the installed tools if you want one.
 
@@ -10,7 +10,7 @@ Tested with Godot 4.7–4.8 on Linux and Windows. The CLI needs Node 18+ and has
 
 ## For AI agents
 
-This repo is a set of independent Godot 4 tools (compile checks, probe scripts and screenshots, pre-commit checks, background windows, an editor MCP server, Android device testing) plus an optional CLI that installs them.
+This repo is a set of independent Godot 4 tools (compile checks, probe scripts and screenshots, pre-commit checks, background windows, Android device testing) plus an optional CLI that installs them.
 
 - You don't need the whole repo. Copy just the tool you need: each tool's folder (`tools/<name>/`, and `core/` for `gat_core`) has a `USAGE.md` with its commands, exit codes and limits. See "Using just one tool" below.
 - If you hit a bug, a missing feature or a platform gap, tell your user what you found. If they agree, open an issue using the templates in `.github/ISSUE_TEMPLATE/`, or send a small pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains what's welcome.
@@ -33,8 +33,8 @@ Then:
 
 ```sh
 godot-agent-tools status            # installed tools, available updates, local edits
-godot-agent-tools add godot_mcp     # install a tool (and its dependencies)
-godot-agent-tools remove godot_mcp
+godot-agent-tools add android_device # install a tool (and its dependencies)
+godot-agent-tools remove android_device
 godot-agent-tools update            # bring the tools up to date (--dry-run first if you like)
 godot-agent-tools snippet           # print a short note for your agent instructions file
 godot-agent-tools help              # every command
@@ -65,7 +65,6 @@ Every tool is a folder in `tools/` that lands in a project as `addons/<name>/`. 
 | `probe_harness` | Runs a probe script (`func run(h)`) from the command line: checks, waits, window resizes, screenshots of the window or one control, image comparison with a difference sheet, and frame timing. Exits 0, 1 or 2. | all |
 | `precommit_checks` | A git pre-commit hook that runs the checks in `precommit_checks.json` whose path pattern matches a staged file. It runs them against a snapshot of git's index, with headless checks side by side. Needs script_check and probe_harness. | all |
 | `background_window` | Runs Godot windowed without taking focus, for screenshots and measurements while you keep working. | Windows, Linux |
-| `godot_mcp` | An MCP server for the open editor. An agent can play and stop the game, `eval` expressions in it, take screenshots, read errors with backtraces, and fast-forward time. | all (Node 18+) |
 | `android_device` | Exports a debug build, installs and launches it on a USB-connected Android device, then drives it: screenshots, time away, user:// files and the Godot log. | Linux tested; macOS/Windows paths untested |
 
 ### Using just one tool
@@ -91,7 +90,7 @@ No agent instructions, docs, trackers or folder layout: how you organize the pro
 
 - **`addons/<tool>/` belongs to godot-agent-tools.** Change a tool here and run `update` in your projects. A local edit makes `update` and `remove` stop and report it, and `godot-agent-tools diff <file>` shows the difference. Godot's `.uid`/`.import` sidecars and any files you add to the folder are left alone.
 - **`.gitignore` and `.gitattributes`** are copied once and are then the project's. Edit or delete them freely; a deleted one stays deleted. `.claude/settings.local.json` only gets missing entries added.
-- **Files a tool seeds** (`project_files`, such as `precommit_checks.json` or `.mcp.json`) belong to the project and are kept when you remove the tool.
+- **Files a tool seeds** (`project_files`, such as `precommit_checks.json`) belong to the project and are kept when you remove the tool.
 
 When `update` finds a local edit in a tool, it skips that tool and exits with code 3. Resolve it with `godot-agent-tools update --take <tool|file>` once you've kept what you need, either by moving the change into this repo (every project gets it) or out of `addons/<tool>/` (this project only).
 
@@ -102,7 +101,6 @@ When `update` finds a local edit in a tool, it skips that tool and exits with co
 - **background_window on Linux** is best with `kwin_wayland` and `Xwayland` installed. You don't need a KDE session for this. Godot then runs on a hidden 3840×2880 screen of a nested KWin, renders on the GPU, and never appears on your desktop. Without them, it falls back to Godot's `no_focus` setting through a temporary `override.cfg`: the window opens on your desktop without taking focus but stays on top. It says so on stderr, and it refuses if an `override.cfg` already exists. With no display at all (`DISPLAY` and `WAYLAND_DISPLAY` unset), it exits with an error, so run headless instead. Sound isn't isolated, but `godot.sh` uses the Dummy audio driver unless you pass `--audio-driver`.
 - **background_window on Windows** uses PowerShell and `no_focus`, then sends the window to the bottom of the stack. Point `GODOT` at the `_console.exe` build so output and exit codes reach the terminal. macOS isn't supported.
 - **android_device** can't unlock a device with a secure lock screen. It reaches user:// only in debug builds (through run-as) and drives one device at a time (`ANDROID_SERIAL` picks it). It finds adb through `ANDROID_HOME`/`ANDROID_SDK_ROOT`, Godot's editor settings, the SDK's default folders, then PATH.
-- **godot_mcp** listens on 127.0.0.1 only, with a random token in `.godot/godot_mcp/endpoint.json`. The game side is an autoload that does nothing unless a debugger is attached.
 - **Git hooks** assume the Godot project is the repository root. Hooks are per checkout, so run `godot-agent-tools hooks` after cloning.
 - **The editor and the CLI**: `add` and `remove` edit `project.godot` to enable or disable plugins. With the editor open, reload the project afterwards, or its next save may undo that. After an agent edits a script that's open in the editor, Godot reloads it when the editor window regains focus.
 - **precommit_checks** starts Godot only when a staged path matches a check. It copies the staged files and the project's `.godot/` cache into `.git/precommit_checks/<pid>/` (instantly on filesystems with reflinks, such as btrfs, XFS and APFS) and scans them once. A commit that needs an untracked or gitignored file fails there. `--working-tree` checks the project folder instead.

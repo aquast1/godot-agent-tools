@@ -1,0 +1,20 @@
+{
+	"name": "kit_core",
+	"version": "0.1.0",
+	"description": "The core, always installed: a registry that reads every addons/*/tool.json when the editor starts, checks dependencies and enables new tools' plugins, addons/kit_core/godot.sh (the Godot launcher the other tools and the project's AGENTS.md use), and a pre-commit check that the AGENTS.md Project overview names every game system and autoload.",
+	"dependencies": {},
+	"precommit_checks": [
+		{
+			"name": "AGENTS.md overview",
+			"when": "^(AGENTS\\.md|CLAUDE\\.md|project\\.godot|game/)",
+			"args": ["-s", "res://addons/kit_core/checks/overview_check.gd"]
+		}
+	],
+	"ai_usage": [
+		"Run Godot as `sh addons/kit_core/godot.sh <args>` from the project folder: it picks this machine's editor (GODOT, else `.godot/kit-editor`, else `godot` on PATH; `godot-mono` for a C# project) and uses the Dummy audio driver unless you pass `--audio-driver`.",
+		"Throwaway probes, screenshots and logs go in a scratch folder inside the project's `.godot/` (e.g. `.godot/scratch/<your-name>/`), not in /tmp or the project tree: Godot doesn't import `.godot/`, git ignores it, and a sandboxed (Flatpak) Godot can read it as `res://.godot/scratch/...`. Delete it when done.",
+		"Project > Tools > Agent Tools... lists installed tools, their versions, dependency problems and these notes. Problems also print to the Output panel when the editor starts.",
+		"AGENTS.md's Project overview must name every `game/<area>/` folder and autoload (an addon's own autoload, under res://addons/, is exempt), and no TODO; with precommit_checks installed, a commit touching AGENTS.md, project.godot or game/ is refused until it does. It reads what is staged: stage the overview edit with the change. Run it by hand with `sh addons/kit_core/godot.sh --headless --path . -s res://addons/kit_core/checks/overview_check.gd`.",
+		"addons/kit_core/ belongs to godot-agent-tools: change it in the godot-agent-tools checkout (core/) and run `godot-agent-tools update`, never in the project."
+	]
+}

@@ -1,0 +1,17 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Blender auto-backup files
+*.blend1
+
+# Temp copies the editor makes of loaded GDExtension libraries
+~*.dll
+*.TMP
+
+# Private inbox for quick captures (see docs/project-management.md)
+NOTES.md
+
+# Machine-specific settings (editor config, Claude Code's local allow rules)
+.vscode/
+.claude/settings.local.json

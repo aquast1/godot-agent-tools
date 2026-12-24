@@ -1,0 +1,11 @@
+{
+	"name": "script_check",
+	"version": "1.0.0",
+	"description": "Compiles GDScript files with autoloads in scope (unlike --check-only) and exits 1 if any fails.",
+	"dependencies": {},
+	"ai_usage": [
+		"After changing GDScript, run `sh addons/kit_core/godot.sh --headless --path . -s res://addons/script_check/check_scripts.gd` (every .gd outside addons/ and folders with a .gdignore), or append `-- res://a.gd res://b.gd` to check only those. It prints `check_scripts: N checked, M failed` and each failure, and exits 1 on any.",
+		"Don't use `--check-only`: it doesn't load autoloads, so scripts using them falsely fail, and it exits 0 even on real errors.",
+		"A new `class_name` isn't known until a project scan runs: `sh addons/kit_core/godot.sh --headless --path . --editor --quit` first, or scripts using it report \"Could not find type\"."
+	]
+}

@@ -1,0 +1,10 @@
+{
+	"$comment": "Checks the git pre-commit hook runs (addons/precommit_checks). Each runs when a staged path (relative to the project) matches `when`, as `godot [--headless] --path <project> <args>`; `{files}` in args becomes the matching staged files as res:// paths. headless defaults to true. This file is the project's: edit it freely.",
+	"checks": [
+		{
+			"name": "scripts compile",
+			"when": "\\.gd$",
+			"args": ["-s", "res://addons/script_check/check_scripts.gd"]
+		}
+	]
+}

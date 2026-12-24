@@ -1,0 +1,17 @@
+{
+	"name": "godot_mcp",
+	"version": "0.1.1",
+	"description": "An MCP server for the open Godot editor: agents run the game from it and evaluate expressions, take screenshots, read errors and fast-forward time in the running game, without booting Godot for each run.",
+	"dependencies": {
+		"kit_core": "^0.1.0"
+	},
+	"project_files": {
+		"mcp.json": ".mcp.json"
+	},
+	"ai_usage": [
+		"When the user has the project open in the Godot editor, use the `godot` MCP server's tools to check a change in the real game instead of booting Godot from the command line: `play` (owner = a short id you pick for yourself and reuse; optional `scene`), then `eval` (one Godot Expression in the game, current scene as self: `get_node(\"%Money\").text`, autoloads by name), `screenshot` (returns the image), `errors` (errors and warnings with backtraces since the last call or play, kept after a crash), `step_time` (fast-forward N game seconds) and `time_scale`, then `stop`. `status` says whether a game runs and who started it. Probes, script_check and pre-commit checks still run from the command line: these tools don't replace them.",
+		"The editor is shared with the user and any other agent. `play` is refused while any game runs; a game is its starter's: only the same owner may `eval`, `step_time`, `time_scale` or `stop` it (`screenshot`, `errors` and `status` are open to all). A game the user started is theirs: read it, but `stop` it (with force) only if they ask. Stop your game when done.",
+		"The plugin adds the `GodotMcpAgent` autoload (res://addons/godot_mcp/game_agent.gd), the tool's, not a game system (the overview check exempts it): it does nothing unless a debugger is attached and frees itself in exported games. The game writes its errors to `.godot/godot_mcp/game_errors.jsonl` as they happen, so a game that crashes still leaves them for `errors`; but the agent is the last autoload, so errors in earlier autoloads' `_init`/`_ready` show only in the editor's debugger, and a game run on a device by remote debug reports none. If a tool says the editor isn't reachable, the editor is closed or the plugin is off: ask the user rather than starting an editor yourself.",
+		"Registration: installing the tool creates `.mcp.json` registering `node addons/godot_mcp/bridge.mjs` as the `godot` server. Clients that read a project `.mcp.json` (Claude Code, and others) ask the user to approve it once. If the project already had a `.mcp.json`, add that entry to it by hand. For other agents, register `node addons/godot_mcp/bridge.mjs` (run from the project folder) as a stdio MCP server in their own config, e.g. `codex mcp add godot -- node addons/godot_mcp/bridge.mjs`. Needs Node 18 or later."
+	]
+}

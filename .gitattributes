@@ -1,0 +1,2 @@
+# Keep every text file LF: the hook and launcher scripts are run by sh, which breaks on CRLF.
+* text=auto eol=lf

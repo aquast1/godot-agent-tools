@@ -1,0 +1,11 @@
+{
+	"name": "background_window",
+	"version": "1.2.1",
+	"description": "Runs Godot windowed without taking focus or covering the user's windows, for screenshots and measurements that need rendering while the user keeps working.",
+	"dependencies": {},
+	"platforms": ["windows", "linux"],
+	"ai_usage": [
+		"For any run that needs a window (screenshots, `h.measure`, anything not `--headless`), run it through this tool from the project folder instead of running Godot directly, so the window doesn't steal focus from the user: on Windows `powershell -NoProfile -ExecutionPolicy Bypass -File addons/background_window/run_in_background.ps1 <godot args>`, on Linux `sh addons/background_window/run_in_background.sh <godot args>` (on a hidden screen of a nested KWin when kwin_wayland and Xwayland are installed, so nothing appears on the user's desktop; elsewhere unfocused but on top). The arguments are Godot's, e.g. `--path . -s res://addons/probe_harness/harness.gd -- --probe=<path>`; the exit code is Godot's.",
+		"Without KWin on Linux it writes override.cfg in the project for a moment while the window opens; if one is already there it refuses rather than overwrite it."
+	]
+}

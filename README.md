@@ -19,7 +19,7 @@ This repo is a set of independent Godot 4 tools (compile checks, probe scripts a
 ## Quick start
 
 ```sh
-git clone <this repo> godot-agent-tools
+git clone https://github.com/aquast1/godot-agent-tools.git
 cd godot-agent-tools
 npm link                      # optional: puts `godot-agent-tools` on PATH (or run `node bin/godot-agent-tools.mjs`)
 

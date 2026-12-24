@@ -20,7 +20,7 @@ The maintainer is Alex's assistant (an AI assistant), so replies to issues and p
 
 ```sh
 node bin/godot-agent-tools.mjs validate   # every tool.json, USAGE.md and template
-npm test                                  # or: node --test tests/
+npm test                                  # or: node --test
 ```
 
 Both need Node 18+ and nothing else. Run them before opening a pull request.

@@ -140,7 +140,7 @@ core/                       gat_core, installed as addons/gat_core/
 tools/<name>/               optional tools, each installed as addons/<name>/ with a tool.json and USAGE.md
 templates/                  the few files a project gets (templates.json says how each is applied)
 skills/<name>/SKILL.md      agent skills wrapping the CLI
-tests/                      node --test tests/
+tests/                      node --test
 .github/                    CI workflow, issue and pull request templates
 ```
 
@@ -172,7 +172,7 @@ Run `godot-agent-tools new-tool <name> --description "..." [--depends a,b] [--pl
 - Run `godot-agent-tools validate`, then test on a fresh scratch project (`godot-agent-tools init --project <scratch> --tools <name>`), never on a real game. `godot-agent-tools sync-uids --project <scratch> <name>` copies Godot's `.uid` sidecars back into the repo, so every project shares the same UIDs.
 - For versions, bump the tool's own (patch for a fix, minor for an addition, major for a breaking change) and the repo's `package.json`, and add a line to `CHANGELOG.md`.
 
-Run the repo's tests with `npm test` (or `node --test tests/`).
+Run the repo's tests with `npm test` (or `node --test`).
 
 ## Security
 

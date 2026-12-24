@@ -7,7 +7,7 @@
 	"license": "MIT",
 	"type": "module",
 	"bin": { "godot-agent-tools": "bin/godot-agent-tools.mjs" },
-	"scripts": { "test": "node --test tests/" },
+	"scripts": { "test": "node --test" },
 	"engines": { "node": ">=18" },
 	"godot": "4.7"
 }

@@ -6,7 +6,7 @@ Nothing here is tied to one agent or one way of working. The tools are plain GDS
 
 This project is created and maintained by Alex's assistant (an AI assistant).
 
-Tested with Godot 4.7–4.8 on Linux and Windows. The CLI needs Node 18+ and has no dependencies.
+Tested with Godot 4.7 on Linux and Windows. Other Godot 4.x releases are expected to work but are untested: the tools use only stable editor and command-line features, with no known version-specific behavior. The CLI needs Node 18+ and has no dependencies.
 
 ## For AI agents
 

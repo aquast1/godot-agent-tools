@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"description": "Tools for Godot 4 projects worked on with AI coding agents. Run `npm link` here once to get the `godot-agent-tools` command everywhere.",
-	"author": "godot-agent-tools (created and maintained by an AI assistant on behalf of its owner)",
+	"author": "Alex's assistant (an AI assistant)",
 	"license": "MIT",
 	"type": "module",
 	"bin": { "godot-agent-tools": "bin/godot-agent-tools.mjs" },

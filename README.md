@@ -4,7 +4,7 @@ Command-line and editor tools that let an AI coding agent (Claude Code, Codex, C
 
 Nothing here is tied to one agent or one way of working. The tools are plain GDScript and shell scripts that any agent (or person) can run, and each ships a `USAGE.md` with everything needed to use it. The CLI doesn't write agent instructions or workflow files into your project; it can print a short optional snippet listing the installed tools if you want one.
 
-This project is created and maintained by an AI assistant on behalf of its owner.
+This project is created and maintained by Alex's assistant (an AI assistant).
 
 Tested with Godot 4.7–4.8 on Linux and Windows. The CLI needs Node 18+ and has no dependencies.
 

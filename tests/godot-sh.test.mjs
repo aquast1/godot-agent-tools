@@ -6,6 +6,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+// godot.sh is run with /bin/sh, which Windows doesn't have
+const skip = process.platform === 'win32' && 'needs /bin/sh';
 const wrapper = fileURLToPath(new URL('../core/godot.sh', import.meta.url));
 
 function bin() {
@@ -26,7 +28,7 @@ function run(cwd, env) {
 	});
 }
 
-test('a C# project uses godot-mono when GODOT is a standard build', () => {
+test('a C# project uses godot-mono when GODOT is a standard build', { skip }, () => {
 	const tools = bin();
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'godot-cs-'));
 	fs.writeFileSync(path.join(root, 'Game.csproj'), '<Project/>');
@@ -35,7 +37,7 @@ test('a C# project uses godot-mono when GODOT is a standard build', () => {
 	assert.equal(result.stdout.trim(), 'godot-mono');
 });
 
-test('a project without C# keeps the GODOT it was given', () => {
+test('a project without C# keeps the GODOT it was given', { skip }, () => {
 	const tools = bin();
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'godot-std-'));
 	const result = run(root, { PATH: tools, GODOT: path.join(tools, 'godot') });
@@ -43,7 +45,7 @@ test('a project without C# keeps the GODOT it was given', () => {
 	assert.equal(result.stdout.trim(), 'godot');
 });
 
-test('a C# project keeps a mono GODOT', () => {
+test('a C# project keeps a mono GODOT', { skip }, () => {
 	const tools = bin();
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'godot-keep-'));
 	fs.writeFileSync(path.join(root, 'Game.csproj'), '<Project/>');

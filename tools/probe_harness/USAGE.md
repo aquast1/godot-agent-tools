@@ -41,4 +41,4 @@ A probe is `extends RefCounted` with `func run(h) -> void` (awaited). `addons/pr
 - Any logged error fails the run, and a script error in the probe ends it at once: read the listed errors, not only the exit code.
 - Needs `addons/gat_core/godot.sh` (or call your Godot executable directly with the same arguments).
 
-Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository: https://github.com/aquast1/godot-agent-tools/blob/main/CONTRIBUTING.md
+Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository.

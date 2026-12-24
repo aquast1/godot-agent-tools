@@ -86,10 +86,36 @@ GODOT=/path/to/godot sh addons/gat_core/godot.sh --headless --path . -s res://ad
 
 No agent instructions, docs, trackers or folder layout: how you organize the project and your agent is up to you.
 
+## What this writes to your project
+
+Exactly what each command creates or changes, taken from `lib/cli.mjs` and `lib/templates.mjs`. Paths are relative to the project folder.
+
+| Command | Creates or changes |
+|---|---|
+| `init` | The project folder if it doesn't exist. `project.godot` if there is none, and its `[editor_plugins]` list (enables `gat_core`). `git init -b main` unless the folder is already in a repository or you pass `--no-git`. `addons/<tool>/` for gat_core and each chosen tool. Files a tool seeds (`precommit_checks.json`, only if missing). `.git/hooks/pre-commit` (see below). `.gitignore` and `.gitattributes` if missing. `.godot/gat-editor`. `godot-agent-tools.json`. With `--claude-permissions`: `.claude/settings.local.json` (missing entries added). With `--agents-snippet FILE`: FILE, only if it doesn't exist. Unless `--no-import`, it then runs Godot headless on the project once, which creates `.godot/` and `.uid` sidecars as opening the editor would, and gat_core enables installed tools' plugins in `project.godot`. |
+| `add` | `addons/<tool>/` for each tool and any missing dependency, seeded files (only if missing), git hooks, `godot-agent-tools.json`. It doesn't edit `project.godot`: gat_core enables new plugins the next time the editor starts. |
+| `update` | Files in `addons/<tool>/` that it installed and that changed in this checkout (new ones written, ones a tool no longer ships deleted with their `.uid` sidecar), new dependencies, seeded files and git hooks as `add` does, `.godot/gat-editor`, `godot-agent-tools.json`. It also creates `.gitignore` or `.gitattributes` if missing, unless the CLI created that file before (then a deleted one stays deleted; see the note below), and re-adds missing entries to `.claude/settings.local.json` if you opted in. `--dry-run` writes nothing. `--pull` also runs `git pull --ff-only` in the godot-agent-tools checkout, not in your project. |
+| `remove` | Deletes the files it installed in `addons/<tool>/`, Godot's `.uid`/`.import` sidecars for them, and empty folders; files you added there stay. Deletes the tool's `.git/hooks/<hook>` only if godot-agent-tools wrote it. Removes the tool's plugin from `[editor_plugins]` and any `[autoload]` entries pointing into `addons/<tool>/` in `project.godot`. Updates `godot-agent-tools.json`. Seeded files such as `precommit_checks.json` are kept. |
+| `snippet` | Nothing: it prints. With `--write FILE` it creates FILE, and refuses if it exists. |
+
+Nothing else in the project is written. `hooks` (re)writes the same `.git/hooks/` files as `init`. Outside the project: `install-skills` writes `SKILL.md` files to `~/.claude/skills` (or `$CODEX_HOME/skills`, or `--dir`), `new-tool` and `sync-uids` write into the godot-agent-tools checkout, and `diff` writes a temporary file in the OS temp folder and deletes it.
+
+**Git hooks.** Only `precommit_checks` has one. `init`, `add`, `update` and `hooks` write `.git/hooks/pre-commit`: a few lines that set `GODOT` to the Godot path the CLI found and run `addons/precommit_checks/hooks/pre-commit.sh`. An existing hook that godot-agent-tools didn't write is left alone, with a message.
+
+**External commands.**
+
+- The CLI runs `git` (`rev-parse` and `init` in `init`, `diff --no-index` in `diff`, `pull` in `update --pull`) and Godot (`--version`, and the headless import in `init`).
+- `gat_core`'s `godot.sh`, `script_check` and `probe_harness` run Godot and nothing else.
+- `precommit_checks` runs `git` (`diff --cached`, `checkout-index` into `.git/precommit_checks/<pid>/`), `node` if it's installed (to skip Godot when no check matches), Godot, and `cp` (`robocopy` on Windows) to copy the `.godot/` cache.
+- `background_window` runs `kwin_wayland` and `Xwayland` on Linux when installed, and PowerShell on Windows. Without KWin it writes `override.cfg` in the project for a moment, and refuses if one exists.
+- `android_device` runs `adb`, `aapt2` and a Godot export, and writes the APK and export log under `.godot/android_device/`.
+
+**Network.** No tool opens a network port. Two things come close: the nested KWin listens on a local Wayland socket (`godot-agent-tools-background-<pid>`, not a network port) while it runs, and the first `adb` command starts adb's own server, which listens on 127.0.0.1:5037. `update --pull` is the only command that reaches the network, through `git pull`.
+
 ## Who owns what
 
 - **`addons/<tool>/` belongs to godot-agent-tools.** Change a tool here and run `update` in your projects. A local edit makes `update` and `remove` stop and report it, and `godot-agent-tools diff <file>` shows the difference. Godot's `.uid`/`.import` sidecars and any files you add to the folder are left alone.
-- **`.gitignore` and `.gitattributes`** are copied once and are then the project's. Edit or delete them freely; a deleted one stays deleted. `.claude/settings.local.json` only gets missing entries added.
+- **`.gitignore` and `.gitattributes`** are copied once and are then the project's. Edit or delete them freely; a deleted one stays deleted. (If the project had its own file before `init`, the CLI never recorded it, so deleting that one makes the next `update` create the template's.) `.claude/settings.local.json` only gets missing entries added.
 - **Files a tool seeds** (`project_files`, such as `precommit_checks.json`) belong to the project and are kept when you remove the tool.
 
 When `update` finds a local edit in a tool, it skips that tool and exits with code 3. Resolve it with `godot-agent-tools update --take <tool|file>` once you've kept what you need, either by moving the change into this repo (every project gets it) or out of `addons/<tool>/` (this project only).
@@ -102,7 +128,7 @@ When `update` finds a local edit in a tool, it skips that tool and exits with co
 - **background_window on Windows** uses PowerShell and `no_focus`, then sends the window to the bottom of the stack. Point `GODOT` at the `_console.exe` build so output and exit codes reach the terminal. macOS isn't supported.
 - **android_device** can't unlock a device with a secure lock screen. It reaches user:// only in debug builds (through run-as) and drives one device at a time (`ANDROID_SERIAL` picks it). It finds adb through `ANDROID_HOME`/`ANDROID_SDK_ROOT`, Godot's editor settings, the SDK's default folders, then PATH.
 - **Git hooks** assume the Godot project is the repository root. Hooks are per checkout, so run `godot-agent-tools hooks` after cloning.
-- **The editor and the CLI**: `add` and `remove` edit `project.godot` to enable or disable plugins. With the editor open, reload the project afterwards, or its next save may undo that. After an agent edits a script that's open in the editor, Godot reloads it when the editor window regains focus.
+- **The editor and the CLI**: `init` and `remove` edit `project.godot` to enable or disable plugins (`add` leaves it to gat_core, which enables new plugins when the editor starts). With the editor open, reload the project afterwards, or its next save may undo that. After an agent edits a script that's open in the editor, Godot reloads it when the editor window regains focus.
 - **precommit_checks** starts Godot only when a staged path matches a check. It copies the staged files and the project's `.godot/` cache into `.git/precommit_checks/<pid>/` (instantly on filesystems with reflinks, such as btrfs, XFS and APFS) and scans them once. A commit that needs an untracked or gitignored file fails there. `--working-tree` checks the project folder instead.
 
 ## Repository layout
@@ -115,6 +141,7 @@ tools/<name>/               optional tools, each installed as addons/<name>/ wit
 templates/                  the few files a project gets (templates.json says how each is applied)
 skills/<name>/SKILL.md      agent skills wrapping the CLI
 tests/                      node --test tests/
+.github/                    CI workflow, issue and pull request templates
 ```
 
 ## tool.json
@@ -146,6 +173,10 @@ Run `godot-agent-tools new-tool <name> --description "..." [--depends a,b] [--pl
 - For versions, bump the tool's own (patch for a fix, minor for an addition, major for a breaking change) and the repo's `package.json`, and add a line to `CHANGELOG.md`.
 
 Run the repo's tests with `npm test` (or `node --test tests/`).
+
+## Security
+
+The tools run code on your machine; read one before installing it. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

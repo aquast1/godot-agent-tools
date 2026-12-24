@@ -139,3 +139,16 @@ test('commands need an initialised project', (t) => {
 	assert.equal(r.status, 1);
 	assert.match(r.stderr, /no godot-agent-tools\.json/);
 });
+
+test('new-tool writes the contributing footer, and every tool ends with it', (t) => {
+	const root = fileURLToPath(new URL('..', import.meta.url));
+	const footer = 'Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository.';
+	const name = `zz_footer_test_${process.pid}`;
+	const dir = path.join(root, 'tools', name);
+	t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+	cli(['new-tool', name, '--description', 'Test tool.']);
+	assert.equal(read(dir, 'USAGE.md').trimEnd().split('\n').at(-1), footer);
+	fs.rmSync(dir, { recursive: true, force: true });
+	for (const d of ['core', ...fs.readdirSync(path.join(root, 'tools')).map((n) => `tools/${n}`)])
+		assert.equal(read(root, `${d}/USAGE.md`).trimEnd().split('\n').at(-1), footer, `${d}/USAGE.md`);
+});

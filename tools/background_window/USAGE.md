@@ -29,4 +29,4 @@ Godot's own, or `1` when it can't start: no display at all on Linux (`DISPLAY` a
 - Sound isn't isolated, but `addons/gat_core/godot.sh` (used on Linux) picks the Dummy audio driver unless you pass `--audio-driver`.
 - The Linux script needs `addons/gat_core/godot.sh`.
 
-Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository: https://github.com/aquast1/godot-agent-tools/blob/main/CONTRIBUTING.md
+Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository.

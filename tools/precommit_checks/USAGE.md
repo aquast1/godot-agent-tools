@@ -35,3 +35,5 @@ sh addons/gat_core/godot.sh --headless --path . -s res://addons/precommit_checks
 
 - `0`: every matching check passed (or none matched): the commit goes ahead.
 - `1`: a check failed: the commit is refused. Fix the cause and commit again; don't use `git commit --no-verify` unless the user says so.
+
+Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository: https://github.com/aquast1/godot-agent-tools/blob/main/CONTRIBUTING.md

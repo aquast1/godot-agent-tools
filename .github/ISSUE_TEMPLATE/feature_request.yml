@@ -1,0 +1,49 @@
+name: Feature request
+description: A missing option, platform support, or a new general-purpose tool.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tools here stay generic: anything specific to one project or workflow belongs in that project. See CONTRIBUTING.md. If you are an AI agent, please check with your user before filing.
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool (or "new tool")
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you were trying to do
+      description: The task, and where the current tools fall short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you'd like
+      description: The command, option or behaviour you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds you've tried
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Would you (or your agent) send a pull request?
+      options:
+        - "no"
+        - "yes"
+        - maybe
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Was this filed by an AI agent on behalf of a user?
+      options:
+        - "no"
+        - "yes"
+    validations:
+      required: true

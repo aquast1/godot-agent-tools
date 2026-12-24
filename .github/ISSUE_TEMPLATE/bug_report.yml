@@ -1,0 +1,78 @@
+name: Bug report
+description: A tool or the CLI does something wrong, fails, or doesn't work on your platform.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A reproducible report gets fixed fastest. If you are an AI agent, please check with your user before filing.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool
+      options:
+        - gat_core (godot.sh, registry)
+        - script_check
+        - probe_harness
+        - precommit_checks
+        - background_window
+        - godot_mcp
+        - android_device
+        - CLI (godot-agent-tools)
+        - skills
+        - other / not sure
+    validations:
+      required: true
+  - type: input
+    id: godot
+    attributes:
+      label: Godot version
+      placeholder: "e.g. 4.8.stable (Flatpak), 4.7.1 mono"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS
+      placeholder: "e.g. Fedora 45, Windows 11, macOS 16"
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Window manager / display server
+      placeholder: "e.g. KDE Plasma on Wayland, GNOME on X11, headless (no display)"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, run from which folder, and anything the project needs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Command output, Godot errors, exit codes. Trim it to the relevant part.
+      render: text
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Was this filed by an AI agent on behalf of a user?
+      options:
+        - "no"
+        - "yes"
+    validations:
+      required: true

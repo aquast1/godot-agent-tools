@@ -29,3 +29,5 @@ Options for every command: `--package=<id>` (default: the one the last deploy re
 - `user` works only in debug builds (it uses run-as). One device at a time.
 - A first launch can outlast the settle time while shaders compile (black screenshot): use `--ready=`. `deploy` and `away` can take a minute; run long ones in the background rather than polling.
 - Tested on Linux; macOS and Windows paths are untested. Needs `addons/gat_core/godot.sh` for `deploy`.
+
+Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository: https://github.com/aquast1/godot-agent-tools/blob/main/CONTRIBUTING.md

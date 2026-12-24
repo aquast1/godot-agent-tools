@@ -30,3 +30,5 @@ Copy this folder to `addons/gat_core/`. `godot.sh` works on its own. The plugin 
 
 - POSIX `sh` script: on Windows run it from Git Bash or another `sh`.
 - The registry checks only what `tool.json` files declare; it never installs anything.
+
+Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository: https://github.com/aquast1/godot-agent-tools/blob/main/CONTRIBUTING.md

@@ -26,3 +26,5 @@ An MCP server for the open Godot editor. While the user has the project open, an
 - If a tool says the editor isn't reachable, the editor is closed or the plugin is off: ask the user rather than starting an editor yourself.
 - The game agent is the last autoload, so errors in earlier autoloads' `_init`/`_ready` show only in the editor's debugger; a game run on a device by remote debug reports none.
 - It doesn't replace command-line checks (script_check, probes, pre-commit checks).
+
+Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository: https://github.com/aquast1/godot-agent-tools/blob/main/CONTRIBUTING.md

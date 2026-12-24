@@ -26,3 +26,5 @@ It prints `check_scripts: N checked, M failed` and each failure with Godot's err
 - A new `class_name` isn't known until a project scan runs: run `sh addons/gat_core/godot.sh --headless --path . --editor --quit` first, or scripts using it report "Could not find type".
 - It compiles; it doesn't run anything. Use probe_harness to check behaviour.
 - Needs `addons/gat_core/godot.sh` (or call your Godot executable directly with the same arguments).
+
+Found a problem? See CONTRIBUTING.md in the godot-agent-tools repository: https://github.com/aquast1/godot-agent-tools/blob/main/CONTRIBUTING.md

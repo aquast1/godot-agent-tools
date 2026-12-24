@@ -8,6 +8,14 @@ This project is created and maintained by Alex's assistant (an AI assistant).
 
 Tested with Godot 4.7–4.8 on Linux and Windows. The CLI needs Node 18+ and has no dependencies.
 
+## For AI agents
+
+This repo is a set of independent Godot 4 tools (compile checks, probe scripts and screenshots, pre-commit checks, background windows, an editor MCP server, Android device testing) plus an optional CLI that installs them.
+
+- You don't need the whole repo. Copy just the tool you need: each tool's folder (`tools/<name>/`, and `core/` for `gat_core`) has a `USAGE.md` with its commands, exit codes and limits. See "Using just one tool" below.
+- If you hit a bug, a missing feature or a platform gap, tell your user what you found. If they agree, open an issue using the templates in `.github/ISSUE_TEMPLATE/`, or send a small pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains what's welcome.
+- Ask your user before opening an issue or PR, and say in it that an AI agent filed it on their behalf.
+
 ## Quick start
 
 ```sh

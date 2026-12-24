@@ -2,7 +2,7 @@
 # Runs Godot windowed without touching the user's desktop, and returns its exit code: for screenshots and
 # measurements that need rendering while you keep working. Run from the project folder; the arguments are Godot's.
 #   sh addons/background_window/run_in_background.sh --path . -s res://addons/probe_harness/harness.gd -- --probe=...
-# Godot is whatever addons/kit_core/godot.sh runs (GODOT or the kit editor path). Linux.
+# Godot is whatever addons/gat_core/godot.sh runs (GODOT, else the path in .godot/gat-editor). Linux.
 #
 # With kwin_wayland and Xwayland installed (any desktop; no KDE session needed): Godot runs inside a nested KWin on a
 # virtual output (--virtual --xwayland) that is never shown. Its window opens on that hidden screen, so it can't take
@@ -18,7 +18,7 @@ HEIGHT=2880
 
 if command -v kwin_wayland >/dev/null 2>&1 && command -v Xwayland >/dev/null 2>&1; then
 	# KWin splits the session command like a shell would: quote each argument
-	session="sh addons/kit_core/godot.sh"
+	session="sh addons/gat_core/godot.sh"
 	for arg in "$@"; do
 		session="$session '$(printf '%s' "$arg" | sed "s/'/'\\\\''/g")'"
 	done
@@ -44,7 +44,7 @@ fi
 printf '[display]\nwindow/size/no_focus=true\n' > override.cfg
 trap 'rm -f override.cfg' EXIT
 trap 'exit 130' INT TERM
-sh addons/kit_core/godot.sh "$@" &
+sh addons/gat_core/godot.sh "$@" &
 pid=$!
 # Godot reads override.cfg as it starts, long before it opens its window
 i=0

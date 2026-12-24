@@ -3,8 +3,9 @@
 	"version": "0.1.3",
 	"description": "Deploys a debug build to a USB-connected Android device and drives it for testing: install, launch, screenshots, time away, user:// files and the Godot log.",
 	"dependencies": {
-		"kit_core": "^0.1.0"
+		"gat_core": "^0.1.0"
 	},
+	"command": "test on a USB Android device: `sh addons/android_device/android.sh deploy|screenshot <png>|away <s>|user ...|log` (0 done, 1 failed, 2 bad usage).",
 	"ai_usage": [
 		"To test on a real Android phone or tablet plugged in by USB, use `sh addons/android_device/android.sh <command>` from the project folder rather than raw adb: `deploy` exports a debug APK with the project's export preset (`--preset=`, default `Android`), installs and launches it; `screenshot <file.png>` (then Read the PNG); `away <seconds>` presses Home, waits and brings the app back (`--cold` force-stops it instead, for a fresh start); `user ls|cat|push|rm <path>` reaches files under user:// (paths relative to it, e.g. `save.json`); `log` prints the Godot log of the app's current run; `launch`, `stop`, `install`, `devices`.",
 		"Exit codes: 0 done, 1 failed (its message says why: no device, unauthorized, export or install failed), 2 bad usage. A failed export leaves Godot's output in `.godot/android_device/export.log`. With several devices, set ANDROID_SERIAL.",

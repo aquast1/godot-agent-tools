@@ -179,7 +179,7 @@ case "$command" in
 		rm -f "$APK"
 		echo "android_device: exporting with preset \"$preset\"..."
 		# The absolute path matters: Godot resolves a relative export path against the project's preset folder.
-		sh addons/kit_core/godot.sh --headless --path . --export-debug "$preset" "$PWD/$APK" > "$STATE/export.log" 2>&1
+		sh addons/gat_core/godot.sh --headless --path . --export-debug "$preset" "$PWD/$APK" > "$STATE/export.log" 2>&1
 		[ -f "$APK" ] || { tail -n 20 "$STATE/export.log" >&2; die "export failed (full output: $STATE/export.log)"; }
 		install_apk
 		launch

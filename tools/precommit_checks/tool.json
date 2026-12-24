@@ -3,10 +3,11 @@
 	"version": "1.3.1",
 	"description": "A git pre-commit hook that runs the checks listed in precommit_checks.json (script checks, probes) when matching files are staged, and refuses the commit if one fails.",
 	"dependencies": {
-		"kit_core": "^0.1.0",
+		"gat_core": "^0.1.0",
 		"script_check": "^1.0.0",
 		"probe_harness": "^1.0.0"
 	},
+	"command": "git pre-commit hook running the checks in `precommit_checks.json` on staged files; by hand: `sh addons/gat_core/godot.sh --headless --path . -s res://addons/precommit_checks/run_checks.gd -- --all`.",
 	"git_hooks": {
 		"pre-commit": "hooks/pre-commit.sh"
 	},
@@ -16,7 +17,7 @@
 	"ai_usage": [
 		"The hook starts Godot only when a staged path matches a check's `when`. A commit that matches nothing is allowed without launching the editor. Commits that do match run the checks in `precommit_checks.json` (project-owned) against what is being committed: a snapshot of git's index (under `.git/precommit_checks/`, scanned first, about 4 s), so unstaged and untracked files don't count, but a file the commit needs and doesn't include fails it. Headless checks run side by side (half the processor threads, up to 8), each its own Godot process, and windowed (`\"headless\": false`) ones after, one at a time; each prints its time, so a slow check shows. When one fails the commit is refused: fix the cause and commit again; don't use `--no-verify` unless the user says so.",
 		"To guard a system with a regression probe, add `{\"name\": \"...\", \"when\": \"^game/combat/\", \"args\": [\"-s\", \"res://addons/probe_harness/harness.gd\", \"--\", \"--probe=res://tests/probes/combat.gd\"]}` to `checks`. `\"headless\": false` for a check that renders; `{files}` in args becomes the matching staged files.",
-		"Tools can ship checks too (`precommit_checks` in their tool.json, same shape); those run in every project with the tool and aren't in precommit_checks.json. kit_core's checks the AGENTS.md Project overview.",
-		"Run them all by hand with `sh addons/kit_core/godot.sh --headless --path . -s res://addons/precommit_checks/run_checks.gd -- --all` (it checks the staged files too; add `--working-tree` to check the project folder as it is). The hook is installed per checkout: after cloning, or if `.git/hooks/pre-commit` is missing, run `godot-agent-tools hooks`."
+		"Tools can ship checks too (`precommit_checks` in their tool.json, same shape); those run in every project with the tool and aren't in precommit_checks.json.",
+		"Run them all by hand with `sh addons/gat_core/godot.sh --headless --path . -s res://addons/precommit_checks/run_checks.gd -- --all` (it checks the staged files too; add `--working-tree` to check the project folder as it is). The hook is installed per checkout: after cloning, or if `.git/hooks/pre-commit` is missing, run `godot-agent-tools hooks`."
 	]
 }

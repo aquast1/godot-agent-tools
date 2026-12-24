@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 
-# The kit's tool registry: every addons/<name>/tool.json in the project, read when the editor starts. Checks each
+# The godot-agent-tools registry: every addons/<name>/tool.json in the project, read when the editor starts. Checks each
 # manifest and its dependencies; the CLI (godot-agent-tools) does the installing. See its README.md.
 
 const ADDONS := "res://addons"

@@ -3,13 +3,13 @@ extends SceneTree
 # Runs the checks in res://precommit_checks.json, and those installed tools declare in their tool.json
 # (`precommit_checks`, same shape), whose `when` pattern matches a staged file, each as its own Godot process (headless ones side by side), and
 # exits 1 if any fails. Called by the git pre-commit hook (hooks/pre-commit.sh); run it by hand with
-# sh addons/kit_core/godot.sh --headless --path . -s res://addons/precommit_checks/run_checks.gd [-- --all] [--working-tree]
+# sh addons/gat_core/godot.sh --headless --path . -s res://addons/precommit_checks/run_checks.gd [-- --all] [--working-tree]
 # (--all runs every check, staged or not).
 #
 # The checks run against what is being committed, not the working tree: the index is copied into a snapshot under
 # the git folder (with the project's .godot cache, then scanned so the class cache matches it), so another agent's
 # unstaged or untracked files can't fail or pass a commit. --working-tree, or a project outside git, checks the
-# project folder itself. Limits: the kit README's precommit_checks entry.
+# project folder itself. Limits: addons/precommit_checks/USAGE.md.
 
 const CONFIG := "res://precommit_checks.json"
 # A snapshot folder older than this is a leftover of a run that crashed, and is deleted by the next run

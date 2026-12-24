@@ -14,7 +14,7 @@ if command -v node >/dev/null 2>&1; then
 		exit 0
 	fi
 fi
-out=$(sh addons/kit_core/godot.sh --headless --path . -s res://addons/precommit_checks/run_checks.gd 2>&1)
+out=$(sh addons/gat_core/godot.sh --headless --path . -s res://addons/precommit_checks/run_checks.gd 2>&1)
 status=$?
 printf '%s\n' "$out" | grep -v -e '^Godot Engine v' -e '^$'
 exit $status

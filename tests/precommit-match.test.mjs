@@ -9,22 +9,25 @@ import { checkPatterns, needsGodot } from '../tools/precommit_checks/hooks/match
 
 function project() {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'precommit-'));
-	fs.mkdirSync(path.join(root, 'addons', 'kit_core'), { recursive: true });
+	fs.mkdirSync(path.join(root, 'addons', 'gat_core'), { recursive: true });
 	fs.writeFileSync(path.join(root, 'precommit_checks.json'), JSON.stringify({
 		checks: [{ name: 'scripts', when: '\\.gd$' }],
 	}));
-	fs.writeFileSync(path.join(root, 'addons', 'kit_core', 'tool.json'), JSON.stringify({
-		precommit_checks: [{ name: 'overview', when: '^(AGENTS\\.md|project\\.godot|game/)' }],
+	fs.mkdirSync(path.join(root, 'addons', 'some_tool'), { recursive: true });
+	fs.writeFileSync(path.join(root, 'addons', 'gat_core', 'tool.json'), JSON.stringify({}));
+	fs.writeFileSync(path.join(root, 'addons', 'some_tool', 'tool.json'), JSON.stringify({
+		precommit_checks: [{ name: 'levels', when: '^(project\\.godot|levels/)' }],
 	}));
 	return root;
 }
 
-test('a staged script or the overview runs, and a json-only commit does not', () => {
+test('a staged script or a tool-declared check runs, and a json-only commit does not', () => {
 	const root = project();
 	const patterns = checkPatterns(root);
-	assert.equal(needsGodot(['addons/kit_core/tool.json'], patterns), false);
+	assert.equal(needsGodot(['addons/gat_core/tool.json'], patterns), false);
 	assert.equal(needsGodot(['game/room/room.gd'], patterns), true);
-	assert.equal(needsGodot(['AGENTS.md'], patterns), true);
+	assert.equal(needsGodot(['levels/one.tscn'], patterns), true);
+	assert.equal(needsGodot(['README.md'], patterns), false);
 	assert.equal(needsGodot([], patterns), false);
 });
 

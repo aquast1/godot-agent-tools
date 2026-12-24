@@ -1,22 +1,8 @@
 {
-	"$comment": "Files `godot-agent-tools init` puts in a project and `update` keeps current. Modes: seed (copied once, then the project's), managed (updated unless edited locally), blocks (AGENTS.md: kit:begin/kit:end sections updated one by one), merge-json (missing entries added, nothing removed). `always`: recreate the file on update when it is missing (for gitignored, per-machine files). {{PROJECT_NAME}} and {{UPDATE_COMMAND}} are filled in. dest names the file in the project when it differs from src. layout is the folder layout and FileSystem dock colours.",
-	"layout": {
-		"folders": ["game", "ui", "autoload", "data", "assets/textures", "assets/models", "assets/audio", "assets/fonts", "assets/shaders", "tests/probes", "tests/scenes"],
-		"colors": { "game": "blue", "ui": "teal", "autoload": "purple", "data": "yellow", "assets": "orange", "tests": "red", "addons": "gray", "docs": "gray" }
-	},
+	"$comment": "The few files `godot-agent-tools init` puts in a project because the tools rely on them. Modes: seed (copied once, then the project's; deleting it opts out) and merge-json (missing entries added, nothing removed). `optional`: applied only when the project opted in with `init --<optional>` (recorded in godot-agent-tools.json). `always`: recreate the file on update when it is missing (for gitignored, per-machine files). dest names the file in the project when it differs from src.",
 	"files": [
-		{ "src": "AGENTS.md", "mode": "blocks" },
-		{ "src": "CLAUDE.md", "mode": "seed" },
-		{ "src": "claude/settings.json", "dest": ".claude/settings.json", "mode": "merge-json" },
-		{ "src": "claude/settings.local.json", "dest": ".claude/settings.local.json", "mode": "merge-json", "always": true },
 		{ "src": "gitignore", "dest": ".gitignore", "mode": "seed" },
 		{ "src": "gitattributes", "dest": ".gitattributes", "mode": "seed" },
-		{ "src": "docs/project-management.md", "mode": "managed" },
-		{ "src": "docs/design.md", "mode": "seed" },
-		{ "src": "docs/testing.md", "mode": "seed" },
-		{ "src": "BUGS.md", "mode": "seed" },
-		{ "src": "ROADMAP.md", "mode": "seed" },
-		{ "src": "CHANGELOG.md", "mode": "seed" },
-		{ "src": "NOTES.md", "mode": "seed" }
+		{ "src": "claude/settings.local.json", "dest": ".claude/settings.local.json", "mode": "merge-json", "optional": "claude-permissions", "always": true }
 	]
 }

@@ -2,7 +2,7 @@
 extends AcceptDialog
 
 # Project > Tools > Agent Tools...: every installed tool from the registry, with its dependency problems and the
-# AI usage notes agents get in AGENTS.md. Layout in tools_dialog.tscn.
+# AI usage notes from each tool.json (USAGE.md in the tool folder has the full detail). Layout in tools_dialog.tscn.
 
 const Registry := preload("registry.gd")
 

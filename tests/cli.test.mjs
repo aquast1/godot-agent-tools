@@ -24,56 +24,94 @@ function project(t) {
 const read = (dir, rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
 
 test('validate passes on the repo', () => {
-	assert.match(cli(['validate']), /kit_core .*: ok/);
+	assert.match(cli(['validate']), /gat_core .*: ok/);
+});
+
+test('every tool ships a USAGE.md, and validate refuses a tool without one', (t) => {
+	const root = fileURLToPath(new URL('..', import.meta.url));
+	for (const dir of ['core', ...fs.readdirSync(path.join(root, 'tools')).map((n) => `tools/${n}`)])
+		assert.ok(fs.existsSync(path.join(root, dir, 'USAGE.md')), `${dir}/USAGE.md`);
+	const usage = path.join(root, 'tools', 'script_check', 'USAGE.md');
+	const text = fs.readFileSync(usage);
+	t.after(() => fs.writeFileSync(usage, text));
+	fs.rmSync(usage);
+	assert.match(cli(['validate'], { status: 1 }), /script_check: .*\n.*USAGE\.md is required/);
 });
 
 test('init, add, remove, update and status', (t) => {
 	const dir = project(t);
 	cli(['init', '--project', dir, '--tools', 'none', '--no-git', '--no-import', '--name', 'Test Game']);
 	const lock = JSON.parse(read(dir, 'godot-agent-tools.json'));
-	assert.deepEqual(Object.keys(lock.tools), ['kit_core']);
-	assert.ok(lock.templates['AGENTS.md']);
+	assert.deepEqual(Object.keys(lock.tools), ['gat_core']);
 	assert.match(read(dir, 'project.godot'), /config\/name="Test Game"/);
-	assert.match(read(dir, 'project.godot'), /res:\/\/addons\/kit_core\/plugin\.cfg/);
-	assert.match(read(dir, 'AGENTS.md'), /Test Game is a Godot 4 game/);
-	assert.match(read(dir, 'AGENTS.md'), /## Agent tools[\s\S]*\*\*kit_core\*\*/);
-	assert.ok(fs.existsSync(path.join(dir, 'game', '.gitkeep')));
-	assert.ok(fs.existsSync(path.join(dir, '.claude', 'settings.local.json')));
+	assert.match(read(dir, 'project.godot'), /res:\/\/addons\/gat_core\/plugin\.cfg/);
+	assert.ok(fs.existsSync(path.join(dir, 'addons', 'gat_core', 'USAGE.md')));
+	assert.match(read(dir, '.gitignore'), /^\.godot\/$/m);
+	assert.ok(fs.existsSync(path.join(dir, '.gitattributes')));
+	// Nothing else: no agent instructions, workflow docs, folder layout or .claude/ unless asked for
+	assert.deepEqual(fs.readdirSync(dir).filter((f) => f !== '.godot').sort(), ['.gitattributes', '.gitignore', 'addons', 'godot-agent-tools.json', 'project.godot']);
 
 	cli(['add', 'probe_harness', '--project', dir]);
 	assert.ok(fs.existsSync(path.join(dir, 'addons', 'probe_harness', 'harness.gd')));
-	assert.match(read(dir, 'AGENTS.md'), /\*\*probe_harness\*\*/);
+	assert.ok(fs.existsSync(path.join(dir, 'addons', 'probe_harness', 'USAGE.md')));
+	assert.match(cli(['status', '--project', dir]), /probe_harness\s+1\.2\.0\s+up to date/);
 
 	// A local edit to a tool file blocks update until taken
 	fs.appendFileSync(path.join(dir, 'addons', 'probe_harness', 'harness.gd'), '\n# local\n');
 	assert.match(cli(['status', '--project', dir]), /changed locally: harness\.gd/);
-	cli(['update', '--project', dir], { status: 3 });
+	assert.match(cli(['update', '--project', dir], { status: 3 }), /addons\/probe_harness\/harness\.gd/);
+	assert.match(read(dir, 'addons/probe_harness/harness.gd'), /# local/);
 	cli(['update', '--project', dir, '--take', 'probe_harness']);
 	assert.doesNotMatch(read(dir, 'addons/probe_harness/harness.gd'), /# local/);
 
-	// A local edit to an AGENTS.md section is reported, and kept
-	const agents = read(dir, 'AGENTS.md').replace('Prefer text `.tscn`', 'Prefer TEXT `.tscn`');
-	fs.writeFileSync(path.join(dir, 'AGENTS.md'), agents);
-	assert.match(cli(['update', '--project', dir], { status: 3 }), /section "version-control"/);
-	assert.match(read(dir, 'AGENTS.md'), /Prefer TEXT/);
-
-	// A deleted section stays deleted
-	fs.writeFileSync(path.join(dir, 'AGENTS.md'), read(dir, 'AGENTS.md').replace(/<!-- kit:begin tracking-work -->[\s\S]*?<!-- kit:end tracking-work -->\n/, ''));
-	cli(['update', '--project', dir, '--take', 'AGENTS.md#version-control']);
-	assert.doesNotMatch(read(dir, 'AGENTS.md'), /kit:begin tracking-work/);
-	assert.doesNotMatch(read(dir, 'AGENTS.md'), /Prefer TEXT/);
+	// A seeded file is the project's: edits are kept and a deleted one stays deleted
+	fs.writeFileSync(path.join(dir, '.gitignore'), 'mine\n');
+	fs.rmSync(path.join(dir, '.gitattributes'));
+	cli(['update', '--project', dir]);
+	assert.equal(read(dir, '.gitignore'), 'mine\n');
+	assert.ok(!fs.existsSync(path.join(dir, '.gitattributes')));
 
 	cli(['remove', 'probe_harness', '--project', dir]);
 	assert.ok(!fs.existsSync(path.join(dir, 'addons', 'probe_harness')));
-	assert.doesNotMatch(read(dir, 'AGENTS.md'), /\*\*probe_harness\*\*/);
-	assert.match(cli(['status', '--project', dir]), /kit_core\s+0\.1\.0\s+up to date/);
+	assert.match(cli(['status', '--project', dir]), /gat_core\s+0\.1\.0\s+up to date/);
+	cli(['remove', 'gat_core', '--project', dir], { status: 1 });
+});
+
+test('the agent snippet is short, lists the installed tools and never overwrites', (t) => {
+	const dir = project(t);
+	cli(['init', '--project', dir, '--tools', 'script_check,probe_harness', '--no-git', '--no-import', '--agents-snippet', 'notes/agents.md']);
+	const text = read(dir, 'notes/agents.md');
+	assert.ok(text.trimEnd().split('\n').length <= 25);
+	assert.match(text, /\*\*gat_core\*\*[\s\S]*\*\*probe_harness\*\*[\s\S]*\*\*script_check\*\*/);
+	assert.match(text, /addons\/<name>\/USAGE\.md/);
+	assert.doesNotMatch(text, /android_device/);
+	assert.equal(cli(['snippet', '--project', dir]), text);
+	// An existing file is left alone
+	fs.writeFileSync(path.join(dir, 'AGENTS.md'), 'mine\n');
+	cli(['snippet', '--project', dir, '--write', 'AGENTS.md'], { status: 1 });
+	assert.equal(read(dir, 'AGENTS.md'), 'mine\n');
+	cli(['snippet', '--project', dir, '--write', 'notes/agents.md'], { status: 1 });
+	// Every tool at once still fits
+	cli(['add', ...JSON.parse(cli(['list', '--json'])).map((r) => r.name), '--project', dir]);
+	assert.ok(cli(['snippet', '--project', dir]).trimEnd().split('\n').length <= 25);
+});
+
+test('Claude Code permissions only on request', (t) => {
+	const dir = project(t);
+	cli(['init', '--project', dir, '--tools', 'none', '--no-git', '--no-import', '--claude-permissions']);
+	assert.match(read(dir, '.claude/settings.local.json'), /addons\/gat_core\/godot\.sh/);
+	assert.deepEqual(JSON.parse(read(dir, 'godot-agent-tools.json')).options, { 'claude-permissions': true });
+	// Per-machine and gitignored, so update recreates it
+	fs.rmSync(path.join(dir, '.claude'), { recursive: true });
+	cli(['update', '--project', dir]);
+	assert.ok(fs.existsSync(path.join(dir, '.claude', 'settings.local.json')));
 });
 
 test('dependencies come along, and removing one that others need is refused', (t) => {
 	const dir = project(t);
-	cli(['init', '--project', dir, '--tools', 'precommit_checks', '--no-git', '--no-import', '--no-layout']);
+	cli(['init', '--project', dir, '--tools', 'precommit_checks', '--no-git', '--no-import']);
 	const tools = Object.keys(JSON.parse(read(dir, 'godot-agent-tools.json')).tools);
-	assert.deepEqual(tools, ['kit_core', 'precommit_checks', 'probe_harness', 'script_check']);
+	assert.deepEqual(tools, ['gat_core', 'precommit_checks', 'probe_harness', 'script_check']);
 	assert.ok(fs.existsSync(path.join(dir, 'precommit_checks.json')));
 	cli(['remove', 'script_check', '--project', dir], { status: 1 });
 });

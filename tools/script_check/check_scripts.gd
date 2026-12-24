@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Compiles GDScript files with autoloads in scope (unlike --check-only) and exits 1 on any failure.
-# Usage: sh addons/kit_core/godot.sh --headless --path . -s res://addons/script_check/check_scripts.gd [-- res://a.gd res://b.gd]
+# Usage: sh addons/gat_core/godot.sh --headless --path . -s res://addons/script_check/check_scripts.gd [-- res://a.gd res://b.gd]
 # With no paths, checks every .gd in the project outside addons/ and folders with a .gdignore.
 
 func _initialize() -> void:

@@ -35,7 +35,7 @@ func _enable_new_plugins() -> void:
 	var seen: Array = settings.get_project_metadata(META_SECTION, META_SEEN, [])
 	for name: String in registry.tools:
 		var plugin: String = registry.tools[name].plugin
-		if plugin == "" or name == "kit_core" or plugin in seen:
+		if plugin == "" or name == "gat_core" or plugin in seen:
 			continue
 		seen.append(plugin)
 		if not EditorInterface.is_plugin_enabled(plugin) and registry.tools[name].problems.is_empty():

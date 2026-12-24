@@ -1,7 +1,7 @@
 {
 	"permissions": {
 		"allow": [
-			"Bash(sh addons/kit_core/godot.sh --headless *)",
+			"Bash(sh addons/gat_core/godot.sh --headless *)",
 			"Bash(powershell -NoProfile -ExecutionPolicy Bypass -File addons/background_window/run_in_background.ps1 *)",
 			"Bash(sh addons/background_window/run_in_background.sh *)",
 			"Bash(sh addons/android_device/android.sh *)"

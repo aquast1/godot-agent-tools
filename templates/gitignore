@@ -1,17 +1,6 @@
-# Godot 4+ specific ignores
+# Godot 4: the import cache, editor state and godot-agent-tools' per-machine files (.godot/gat-editor, scratch)
 .godot/
 /android/
 
-# Blender auto-backup files
-*.blend1
-
-# Temp copies the editor makes of loaded GDExtension libraries
-~*.dll
-*.TMP
-
-# Private inbox for quick captures (see docs/project-management.md)
-NOTES.md
-
-# Machine-specific settings (editor config, Claude Code's local allow rules)
-.vscode/
+# Machine-specific settings
 .claude/settings.local.json

@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://c500qi1kgl2w7"]
 
-[ext_resource type="Script" uid="uid://ch6ib0oxgxjkc" path="res://addons/kit_core/tools_dialog.gd" id="1_tools"]
+[ext_resource type="Script" uid="uid://ch6ib0oxgxjkc" path="res://addons/gat_core/tools_dialog.gd" id="1_tools"]
 
 [node name="ToolsDialog" type="AcceptDialog"]
-title = "Kit Tools"
+title = "Agent Tools"
 size = Vector2i(760, 460)
 ok_button_text = "Close"
 script = ExtResource("1_tools")

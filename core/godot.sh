@@ -1,11 +1,11 @@
 #!/bin/sh
-# Runs this machine's Godot editor executable with the given arguments: `sh addons/kit_core/godot.sh --headless ...`
-# from the project folder. AGENTS.md and the tools call this wrapper rather than "$GODOT", so one command works on
-# every machine and can be allowlisted. The path is the GODOT environment variable, else .godot/kit-editor (written
+# Runs this machine's Godot editor executable with the given arguments: `sh addons/gat_core/godot.sh --headless ...`
+# from the project folder. Agents and the tools call this wrapper rather than "$GODOT", so one command works on
+# every machine and can be allowlisted. The path is the GODOT environment variable, else .godot/gat-editor (written
 # by the godot-agent-tools CLI), then `godot` on PATH. A project with a .csproj needs the .NET editor: a standard build
 # cannot load C# scripts, so a non-mono choice is replaced by godot-mono on PATH when that exists.
-if [ -z "$GODOT" ] && [ -f .godot/kit-editor ]; then
-	IFS= read -r GODOT < .godot/kit-editor
+if [ -z "$GODOT" ] && [ -f .godot/gat-editor ]; then
+	IFS= read -r GODOT < .godot/gat-editor
 fi
 GODOT=${GODOT:-godot}
 csproj=

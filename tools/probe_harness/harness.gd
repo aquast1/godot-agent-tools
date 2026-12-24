@@ -2,7 +2,7 @@ extends SceneTree
 
 # Runs a probe script against the project from the command line and turns what happened into an exit code, so
 # an agent (or a pre-commit hook) can check behaviour without anyone pressing Play.
-# Usage: sh addons/kit_core/godot.sh [--headless] --path . -s res://addons/probe_harness/harness.gd -- --probe=<path> [--scene=<res path>]
+# Usage: sh addons/gat_core/godot.sh [--headless] --path . -s res://addons/probe_harness/harness.gd -- --probe=<path> [--scene=<res path>]
 #   [--setup=<path>] [--timeout=120] [any --key=value of your own, read by the probe from h.args]
 # A probe is a script with `func run(h) -> void` (awaited); a setup script has `func setup(h) -> void` and runs
 # first, for project-specific booting (build a world, load a save); the probe reaches it as `h.setup`, and its

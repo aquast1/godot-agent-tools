@@ -1,20 +1,20 @@
 # Runs Godot windowed without taking focus, behind other windows, and returns its exit code: for screenshots and
 # measurements that need rendering while you keep working. Run from the project folder; the arguments are Godot's.
 #   powershell -File addons/background_window/run_in_background.ps1 --path . -s res://addons/probe_harness/harness.gd -- --probe=...
-# Godot is $env:GODOT, else .godot/kit-editor (written by the godot-agent-tools CLI). Windows only.
+# Godot is $env:GODOT, else .godot/gat-editor (written by the godot-agent-tools CLI). Windows only.
 Add-Type @"
 using System; using System.Runtime.InteropServices;
-public class KitBackgroundWindow {
+public class GatBackgroundWindow {
 	[DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 }
 "@
 
 $godot = $env:GODOT
-if (-not $godot -and (Test-Path '.godot/kit-editor')) {
-	$godot = (Get-Content '.godot/kit-editor' -Raw -Encoding UTF8).Trim()
+if (-not $godot -and (Test-Path '.godot/gat-editor')) {
+	$godot = (Get-Content '.godot/gat-editor' -Raw -Encoding UTF8).Trim()
 }
 if (-not $godot -or -not (Test-Path $godot)) {
-	Write-Error "Set GODOT to the Godot editor executable (`godot-agent-tools init` or `update` writes it to .godot/kit-editor)."
+	Write-Error "Set GODOT to the Godot editor executable (`godot-agent-tools init` or `update` writes it to .godot/gat-editor)."
 	exit 1
 }
 $project = (Get-Location).Path
@@ -51,7 +51,7 @@ try {
 }
 # no_focus also makes the window topmost. HWND_BOTTOM; SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
 if (-not $process.HasExited) {
-	[void][KitBackgroundWindow]::SetWindowPos($process.MainWindowHandle, [IntPtr]1, 0, 0, 0, 0, 0x13)
+	[void][GatBackgroundWindow]::SetWindowPos($process.MainWindowHandle, [IntPtr]1, 0, 0, 0, 0, 0x13)
 }
 $process.WaitForExit()
 exit $process.ExitCode
